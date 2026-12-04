@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>KumbhSathi Admin - Special Thanks</title>
+<style>
+body{font-family:sans-serif;max-width:520px;margin:0 auto;padding:16px}
+label{display:block;margin-top:12px;font-weight:600;font-size:14px}
+input,textarea{width:100%;box-sizing:border-box;padding:10px;font-size:15px;margin-top:4px}
+button{margin-top:18px;padding:12px;width:100%;font-size:16px;background:#FF6F00;color:#fff;border:none;border-radius:8px}
+button:disabled{opacity:0.5}
+small{font-weight:400;opacity:0.7}
+#msg{margin-top:14px;font-size:14px;white-space:pre-wrap}
+</style></head><body>
+<h2>Add Special Thanks</h2>
+<label>Admin password<input type="password" id="pw" autocomplete="off"></label>
+<label>Name *<input id="name" maxlength="60"></label>
+<label>Instagram handle (like @name)<input id="handle" maxlength="40"></label>
+<label>Instagram link (starts with https://)<input id="link" inputmode="url"></label>
+<label>One line about them <small>(for example: Nashik travel creator)</small><input id="role" maxlength="60"></label>
+<label>Thank you message, English *<textarea id="men" rows="3" maxlength="220"></textarea></label>
+<label>Message in Hindi <small>(optional)</small><textarea id="mhi" rows="3" maxlength="220"></textarea></label>
+<label>Message in Marathi <small>(optional)</small><textarea id="mmr" rows="3" maxlength="220"></textarea></label>
+<label>Photo * <small>(one photo, with their permission)</small><input type="file" id="photo" accept="image/*"></label>
+<button id="go">Upload and save</button>
+<div id="msg"></div>
+<script>
+var GAS = "https://script.google.com/macros/s/AKfycbxIpxbFmkxOIJi-dNMPmleSq17DrMkBIUCICb6r8Cp_7H8cLU96N-wM-JuKTX0XV-ct/exec";
+function $(id){return document.getElementById(id);}
+function say(t){$("msg").textContent=t;}
+function shrink(file){
+  return new Promise(function(res,rej){
+    var r=new FileReader();
+    r.onload=function(){
+      var im=new Image();
+      im.onload=function(){
+        var s=Math.min(1,700/Math.max(im.width,im.height));
+        var c=document.createElement("canvas");
+        c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+        c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+        res(c.toDataURL("image/jpeg",0.85));
+      };
+      im.onerror=function(){rej(new Error("Not an image: "+file.name));};
+      im.src=r.result;
+    };
+    r.onerror=function(){rej(new Error("Cannot read "+file.name));};
+    r.readAsDataURL(file);
+  });
+}
+function post(o){
+  return fetch(GAS,{method:"POST",body:JSON.stringify(o)}).then(function(r){return r.json();});
+}
+$("go").onclick=async function(){
+  var pw=$("pw").value, f=$("photo").files;
+  var name=$("name").value.trim(), link=$("link").value.trim(), men=$("men").value.trim();
+  if(!pw){say("Enter the admin password.");return;}
+  if(!name){say("Enter the name.");return;}
+  if(!men){say("Write the English message.");return;}
+  if(link&&link.indexOf("https://")!==0){say("The link must start with https://");return;}
+  if(!f.length){say("Choose a photo.");return;}
+  $("go").disabled=true;
+  try{
+    say("Uploading photo...");
+    var data=await shrink(f[0]);
+    var r=await post({action:"adminUploadPhoto",password:pw,photo:data});
+    if(!r||r.error){throw new Error((r&&r.error)||"Upload failed");}
+    say("Saving...");
+    var fields={
+      Name:name,Handle:$("handle").value.trim(),Link:link,Role:$("role").value.trim(),
+      Photo:r.url,Message_EN:men,Message_HI:$("mhi").value.trim(),Message_MR:$("mmr").value.trim()
+    };
+    var r2=await post({action:"adminAddThanks",password:pw,fields:fields});
+    if(!r2||r2.error){throw new Error((r2&&r2.error)||"Save failed");}
+    say("Saved! "+name+" is added to the Thanks tab.");
+    ["name","handle","link","role","men","mhi","mmr","photo"].forEach(function(k){$(k).value="";});
+  }catch(e){
+    say("Problem: "+e.message+"\nCheck the Thanks tab before trying again, so you do not add it twice.");
+  }
+  $("go").disabled=false;
+};
+</script></body></html>
