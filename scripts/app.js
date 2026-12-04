@@ -1196,6 +1196,79 @@ function initThanks() {
     .catch(function() {});
 }
 
+/* ===== SPECIAL THANKS: home banner + full page ===== */
+window._thList = [];
+function ksThanksGo() {
+  if (typeof navigateTo === 'function') navigateTo('thanks');
+  else location.hash = 'thanks';
+}
+function ksThanksCard(x) {
+  var lang = currentLang || 'en';
+  var msg = x['m_' + lang] || x.m_en;
+  var photo = x.photo
+    ? '<img src="' + ksEsc(x.photo) + '" alt="" loading="lazy" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);box-shadow:0 0 0 3px rgba(255,193,7,0.35),0 4px 14px rgba(0,0,0,0.25);">'
+    : '';
+  var btn = x.link
+    ? '<a href="' + ksEsc(x.link) + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:12px;padding:9px 18px;border-radius:22px;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff;font-size:13px;font-weight:600;text-decoration:none;"><i class="fa-brands fa-instagram"></i> ' + t('thanks_follow') + '</a>'
+    : '';
+  return '<div style="margin:0 0 14px;padding:18px 16px;text-align:center;border-radius:18px;border:1.5px solid rgba(255,193,7,0.6);background:linear-gradient(135deg,rgba(255,153,0,0.16),rgba(255,215,0,0.22));">' +
+    photo +
+    '<div style="font-size:18px;font-weight:700;margin-top:10px;">' + ksEsc(x.name) + '</div>' +
+    (x.handle ? '<div style="font-size:13px;color:var(--saffron);font-weight:600;">' + ksEsc(x.handle) + '</div>' : '') +
+    (x.role ? '<div style="font-size:12px;color:var(--light-brown);margin-top:2px;">' + ksEsc(x.role) + '</div>' : '') +
+    '<p style="font-size:13px;line-height:1.6;margin:12px 4px 0;">' + ksEsc(msg) + '</p>' +
+    btn + '</div>';
+}
+function ksThanksRender() {
+  var list = window._thList || [];
+  var b = document.getElementById('home-thanks');
+  if (b) {
+    if (!list.length) { b.innerHTML = ''; }
+    else {
+      var faces = list.filter(function(x) { return x.photo; }).slice(0, 3).map(function(x, i) {
+        return '<img src="' + ksEsc(x.photo) + '" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #fff;' + (i ? 'margin-left:-10px;' : '') + '">';
+      }).join('');
+      b.innerHTML = '<div onclick="ksThanksGo()" style="margin:14px 16px 4px;padding:10px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;border-radius:16px;border:1.5px solid rgba(255,193,7,0.6);background:linear-gradient(90deg,rgba(255,153,0,0.2),rgba(255,215,0,0.28));">' +
+        (faces ? '<div style="display:flex;">' + faces + '</div>' : '') +
+        '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:15px;">🙏 ' + t('thanks_title') + '</div>' +
+        '<div style="font-size:12px;color:var(--light-brown);">' + t('thanks_sub') + '</div></div>' +
+        '<div style="font-size:24px;color:var(--saffron);line-height:1;">›</div></div>';
+    }
+  }
+  var p = document.getElementById('thanks-container');
+  if (p) {
+    p.innerHTML = list.length
+      ? list.map(ksThanksCard).join('')
+      : '<div style="text-align:center;padding:40px;color:var(--light-brown);">🙏 ' + t('thanks_empty') + '</div>';
+  }
+}
+function ksThanksInit() {
+  cachedFetch(GAS_URL + '?sheet=Thanks')
+    .then(function(r) { return r.json(); })
+    .then(function(rows) {
+      var list = (Array.isArray(rows) ? rows : []).filter(function(r) {
+        var v = r['Approved'];
+        return (v === true || String(v).trim().toUpperCase() === 'TRUE') &&
+          String(r['Name'] || '').trim() && String(r['Message_EN'] || '').trim();
+      }).map(function(r) {
+        var link = String(r['Link'] || '').trim();
+        return {
+          name: String(r['Name']).trim(),
+          handle: String(r['Handle'] || '').trim(),
+          link: /^https:\/\//i.test(link) ? link : '',
+          role: String(r['Role'] || '').trim(),
+          photo: ksStayPhotoUrl(r['Photo']),
+          m_en: String(r['Message_EN']).trim(),
+          m_hi: String(r['Message_HI'] || '').trim(),
+          m_mr: String(r['Message_MR'] || '').trim()
+        };
+      }).reverse();
+      window._thList = list;
+      ksThanksRender();
+    })
+    .catch(function() {});
+}
+
 /* ===== EVENT HIGHLIGHTS (videos on YouTube) ===== */
 function ksEsc(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1486,7 +1559,7 @@ function initLangSwitcher() {
       renderAkharas(window._akharaCache || null);
       renderStay(window._stayCache || null);
       renderHighlights(window._hlCache || null);
-      renderThanks(window._thCache || null);
+      ksThanksRender();
       renderTransport();
       renderHospitals();
       renderFirstAid();
@@ -1541,7 +1614,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initSchedule();
   initStay();
   initHighlights();
-  initThanks();
+  ksThanksInit();
   initTransport();
   initLostFound();
   initNews();
