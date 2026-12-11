@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>KumbhSathi Admin - Restaurants</title>
+<style>
+body{font-family:sans-serif;max-width:520px;margin:0 auto;padding:16px}
+label{display:block;margin-top:12px;font-weight:600;font-size:14px}
+input,textarea{width:100%;box-sizing:border-box;padding:10px;font-size:15px;margin-top:4px}
+input[type=checkbox]{width:auto;margin:0 8px 0 0}
+.chk{display:flex;align-items:center;font-weight:400;margin-top:8px;font-size:15px}
+button{margin-top:18px;padding:12px;width:100%;font-size:16px;background:#FF6F00;color:#fff;border:none;border-radius:8px}
+button:disabled{opacity:0.5}
+small{font-weight:400;opacity:0.7}
+#msg{margin-top:14px;font-size:14px;white-space:pre-wrap}
+</style></head><body>
+<h2>Add Restaurant</h2>
+<label>Admin password<input type="password" id="pw" autocomplete="off"></label>
+<label>Restaurant name *<input id="name" maxlength="80"></label>
+<label>Type * <small>(tick all that apply)</small></label>
+<label class="chk"><input type="checkbox" class="rtype" value="Veg">Veg</label>
+<label class="chk"><input type="checkbox" class="rtype" value="Jain">Jain</label>
+<label class="chk"><input type="checkbox" class="rtype" value="Snacks &amp; Chai">Snacks &amp; Chai</label>
+<label>Address *<input id="address" maxlength="200"></label>
+<label>Opening hours <small>(for example: 8 AM - 10 PM)</small><input id="hours" maxlength="60"></label>
+<label>Price <small>(for example: Rs 150 for two)</small><input id="price" maxlength="60"></label>
+<label>Phone to show <small>(only with the owner's permission)</small><input id="phone" inputmode="tel" maxlength="20"></label>
+<label>Short description<textarea id="desc" rows="3" maxlength="300"></textarea></label>
+<label>Latitude <small>(optional)</small><input id="lat" inputmode="decimal"></label>
+<label>Longitude <small>(optional)</small><input id="lng" inputmode="decimal"></label>
+<label>Photos * <small>(1 to 6, with the owner's permission)</small><input type="file" id="photos" accept="image/*" multiple></label>
+<label class="chk"><input type="checkbox" id="ver">Verified</label>
+<label class="chk"><input type="checkbox" id="spon">Sponsored</label>
+<button id="go">Upload and save</button>
+<div id="msg"></div>
+<script>
+var GAS = "https://script.google.com/macros/s/AKfycbxIpxbFmkxOIJi-dNMPmleSq17DrMkBIUCICb6r8Cp_7H8cLU96N-wM-JuKTX0XV-ct/exec";
+function $(id){return document.getElementById(id);}
+function say(t){$("msg").textContent=t;}
+function shrink(file){
+  return new Promise(function(res,rej){
+    var r=new FileReader();
+    r.onload=function(){
+      var im=new Image();
+      im.onload=function(){
+        var s=Math.min(1,700/Math.max(im.width,im.height));
+        var c=document.createElement("canvas");
+        c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+        c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+        res(c.toDataURL("image/jpeg",0.85));
+      };
+      im.onerror=function(){rej(new Error("Not an image: "+file.name));};
+      im.src=r.result;
+    };
+    r.onerror=function(){rej(new Error("Cannot read "+file.name));};
+    r.readAsDataURL(file);
+  });
+}
+function post(o){
+  return fetch(GAS,{method:"POST",body:JSON.stringify(o)}).then(function(r){return r.json();});
+}
+$("go").onclick=async function(){
+  var pw=$("pw").value, files=$("photos").files;
+  var name=$("name").value.trim(), address=$("address").value.trim();
+  var types=[].slice.call(document.querySelectorAll(".rtype")).filter(function(c){return c.checked;}).map(function(c){return c.value;});
+  if(!pw){say("Enter the admin password.");return;}
+  if(!name){say("Enter the restaurant name.");return;}
+  if(!types.length){say("Tick at least one type.");return;}
+  if(!address){say("Enter the address.");return;}
+  if(!files.length){say("Choose at least one photo.");return;}
+  if(files.length>6){say("Choose at most 6 photos.");return;}
+  $("go").disabled=true;
+  try{
+    var urls=[];
+    for(var i=0;i<files.length;i++){
+      say("Uploading photo "+(i+1)+" of "+files.length+"...");
+      var data=await shrink(files[i]);
+      var r=await post({action:"adminUploadPhoto",password:pw,photo:data});
+      if(!r||r.error){throw new Error((r&&r.error)||"Upload failed");}
+      urls.push(r.url);
+    }
+    say("Saving restaurant...");
+    var fields={
+      Name:name,Type:types.join(", "),Address:address,Hours:$("hours").value.trim(),Price:$("price").value.trim(),
+      Phone:$("phone").value.trim(),Description:$("desc").value.trim(),
+      Lat:$("lat").value.trim(),Lng:$("lng").value.trim(),
+      Verified:$("ver").checked?"TRUE":"FALSE",Sponsored:$("spon").checked?"TRUE":"FALSE"
+    };
+    var r2=await post({action:"adminAddRestaurant",password:pw,fields:fields,photos:urls});
+    if(!r2||r2.error){throw new Error((r2&&r2.error)||"Save failed");}
+    say("Saved! "+name+" is added with "+urls.length+" photo(s). It can take a few minutes to show in the app.");
+    ["name","address","hours","price","phone","desc","lat","lng","photos"].forEach(function(k){$(k).value="";});
+    [].slice.call(document.querySelectorAll(".rtype")).forEach(function(c){c.checked=false;});
+    $("ver").checked=false;$("spon").checked=false;
+  }catch(e){
+    say("Problem: "+e.message+"\nCheck the Restaurants tab before trying again, so you do not add it twice.");
+  }
+  $("go").disabled=false;
+};
+</script></body></html>
