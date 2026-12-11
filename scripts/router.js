@@ -13,6 +13,7 @@ const ROUTES = {
   'emergency': { page: 'page-emergency', nav: null,         more: 'emergency' },
   'news':      { page: 'page-news',      nav: null,         more: 'news' },
   'thanks':    { page: 'page-thanks',    nav: null,         more: null },
+  'restaurants': { page: 'page-restaurants', nav: null,       more: null },
   'highlights': { page: 'page-highlights', nav: null,       more: null },
   'akharas':   { page: 'page-akharas',   nav: null,         more: 'akharas' },
   'about':     { page: 'page-about',     nav: null,         more: 'about' },

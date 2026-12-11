@@ -1161,7 +1161,7 @@ function renderThanks(x) {
     ? '<a href="' + ksEsc(x.link) + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:12px;padding:9px 18px;border-radius:22px;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff;font-size:13px;font-weight:600;text-decoration:none;"><i class="fa-brands fa-instagram"></i> ' + t('thanks_follow') + '</a>'
     : '';
   c.innerHTML = '<div style="margin:14px 16px 4px;padding:18px 16px;text-align:center;border-radius:18px;border:1.5px solid rgba(255,193,7,0.6);background:linear-gradient(135deg,rgba(255,153,0,0.16),rgba(255,215,0,0.22));">' +
-    '<div style="font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--saffron);font-weight:700;margin-bottom:12px;">🙏 ' + t('thanks_title') + '</div>' +
+    '<div style="font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--saffron);font-weight:700;margin-bottom:12px;">' + t('thanks_title') + '</div>' +
     photo +
     '<div style="font-size:18px;font-weight:700;margin-top:10px;">' + ksEsc(x.name) + '</div>' +
     (x.handle ? '<div style="font-size:13px;color:var(--saffron);font-weight:600;">' + ksEsc(x.handle) + '</div>' : '') +
@@ -1230,7 +1230,7 @@ function ksThanksRender() {
       }).join('');
       b.innerHTML = '<div onclick="ksThanksGo()" style="margin:14px 16px 4px;padding:10px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;border-radius:16px;border:1.5px solid rgba(255,193,7,0.6);background:linear-gradient(90deg,rgba(255,153,0,0.2),rgba(255,215,0,0.28));">' +
         (faces ? '<div style="display:flex;">' + faces + '</div>' : '') +
-        '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:15px;">🙏 ' + t('thanks_title') + '</div>' +
+        '<div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:15px;">' + t('thanks_title') + '</div>' +
         '<div style="font-size:12px;color:var(--light-brown);">' + t('thanks_sub') + '</div></div>' +
         '<div style="font-size:24px;color:var(--saffron);line-height:1;">›</div></div>';
     }
@@ -1239,7 +1239,7 @@ function ksThanksRender() {
   if (p) {
     p.innerHTML = list.length
       ? list.map(ksThanksCard).join('')
-      : '<div style="text-align:center;padding:40px;color:var(--light-brown);">🙏 ' + t('thanks_empty') + '</div>';
+      : '<div style="text-align:center;padding:40px;color:var(--light-brown);">' + t('thanks_empty') + '</div>';
   }
 }
 function ksThanksInit() {
@@ -1265,6 +1265,153 @@ function ksThanksInit() {
       }).reverse();
       window._thList = list;
       ksThanksRender();
+    })
+    .catch(function() {});
+}
+
+/* ===== RESTAURANTS ===== */
+var KS_RESTAURANTS_ON = true;
+window._restList = [];
+var activeRestFilter = 'all';
+function ksRestMatch(r, f) {
+  if (f === 'all') return true;
+  var t = String(r.type).toLowerCase();
+  if (f === 'veg') return /veg/.test(t.replace(/non-?\s*veg/g, ''));
+  if (f === 'nonveg') return /non-?\s*veg/.test(t);
+  if (f === 'jain') return /jain/.test(t);
+  if (f === 'snacks') return /snack|chai|tea/.test(t);
+  return true;
+}
+function ksRestCard(r) {
+  var price = String(r.price || '');
+  if (price && price.indexOf('₹') === -1) price = '₹' + price;
+  var badges = '';
+  if (r.verified) badges += '<span class="listing-sponsored-badge" style="background:#2e7d32;color:#fff;">✔ ' + t('stay_verified') + '</span>';
+  if (r.sponsored) badges += '<span class="listing-sponsored-badge"><i class="fa-solid fa-star"></i> ' + t('sponsored_tag') + '</span>';
+  var photo = r.image
+    ? '<img src="' + ksEsc(r.image) + '" alt="' + ksEsc(r.name) + '" loading="lazy" onerror="this.style.display=\'none\'">'
+    : '<div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:44px;">🍽️</div>';
+  return '<div class="listing-card' + (r.sponsored ? ' sponsored' : '') + '" style="cursor:pointer;" onclick="ksRestOpen(\'' + r.id + '\')">' +
+    '<div class="stay-card-image">' + photo + '<div class="stay-card-overlay"></div>' +
+      (badges ? '<div class="stay-badges">' + badges + '</div>' : '') + '</div>' +
+    '<div class="listing-card-header"><div>' +
+      '<div class="listing-name">' + ksEsc(r.name) + '</div>' +
+      '<div class="listing-meta"><span><i class="fa-solid fa-utensils"></i> ' + ksEsc(r.type) + '</span></div>' +
+      (r.hours ? '<div class="listing-meta"><span><i class="fa-regular fa-clock"></i> ' + ksEsc(r.hours) + '</span></div>' : '') +
+    '</div>' +
+    (price ? '<div class="listing-price">' + ksEsc(price) + '<br><span style="font-size:10px;color:var(--light-brown);font-weight:400;">' + t('rest_per_person') + '</span></div>' : '') +
+    '</div>' +
+    '<div class="listing-card-footer" style="justify-content:center;font-size:13px;font-weight:600;color:var(--saffron);">' + t('stay_view_details') + ' ›</div>' +
+  '</div>';
+}
+function ksRestRender() {
+  var c = document.getElementById('restaurants-container');
+  if (!c) return;
+  var all = window._restList || [];
+  if (!all.length) {
+    c.innerHTML = '<div style="text-align:center;padding:28px 16px;margin-top:12px;border:1px solid rgba(128,128,128,0.25);border-radius:16px;">' +
+      '<div style="font-size:42px;">🍽️</div>' +
+      '<h2 style="margin:10px 0 6px;font-size:20px;color:var(--saffron);">' + t('rest_empty') + '</h2>' +
+      '<h3 style="margin:14px 0 4px;font-size:16px;">' + t('rest_owner_title') + '</h3>' +
+      '<p style="margin:0 0 14px;font-size:14px;">' + t('rest_owner_text') + '</p>' +
+      '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">' +
+        '<a href="https://wa.me/918830266546" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm"><i class="fa-brands fa-whatsapp"></i> ' + t('stay_owner_wa') + '</a>' +
+        '<a href="mailto:kumbhsathi@gmail.com" class="btn btn-primary btn-sm"><i class="fa-solid fa-envelope"></i> ' + t('stay_owner_email') + '</a>' +
+      '</div></div>';
+    return;
+  }
+  var list = all.filter(function(r) { return ksRestMatch(r, activeRestFilter); });
+  c.innerHTML = list.length ? list.map(ksRestCard).join('')
+    : '<div style="text-align:center;padding:40px;color:var(--light-brown);">' + t('no_results') + '</div>';
+}
+function ksRestDirections(id) {
+  var s = (window._restList || []).filter(function(x) { return x.id === id; })[0];
+  if (!s || isNaN(s.lat) || isNaN(s.lng)) return;
+  if (window.KumbhNative && KumbhNative.openMap) KumbhNative.openMap(s.lat, s.lng, s.name);
+  else window.open('https://www.google.com/maps/search/?api=1&query=' + s.lat + ',' + s.lng, '_blank');
+}
+function ksRestOpen(id) {
+  var s = (window._restList || []).filter(function(x) { return x.id === id; })[0];
+  if (!s) return;
+  ksStayClose();
+  var digits = String(s.phone == null ? '' : s.phone).replace(/[^0-9]/g, '');
+  if (digits.length === 10) digits = '91' + digits;
+  var hasPhone = digits.length >= 11;
+  var price = String(s.price || '');
+  if (price && price.indexOf('₹') === -1) price = '₹' + price;
+  var gallery = s.photos.length
+    ? '<div style="position:relative;"><div onscroll="ksStayCount(this)" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;">' +
+        s.photos.map(function(p) { return '<img src="' + ksEsc(p) + '" alt="" loading="lazy" style="flex:0 0 100%;scroll-snap-align:start;height:230px;object-fit:cover;background:#ccc;">'; }).join('') +
+      '</div>' +
+      (s.photos.length > 1 ? '<span id="ks-stay-count" style="position:absolute;bottom:8px;right:10px;background:rgba(0,0,0,0.6);color:#fff;font-size:12px;padding:2px 10px;border-radius:12px;">1/' + s.photos.length + '</span>' : '') +
+      '</div>'
+    : '<div style="height:140px;display:flex;align-items:center;justify-content:center;font-size:48px;background:rgba(128,128,128,0.15);">🍽️</div>';
+  var buttons = '';
+  if (!isNaN(s.lat) && !isNaN(s.lng)) buttons += '<button onclick="ksRestDirections(\'' + s.id + '\')" class="btn btn-primary btn-sm"><i class="fa-solid fa-location-arrow"></i> ' + t('stay_directions') + '</button>';
+  if (hasPhone) buttons += '<a href="tel:+' + digits + '" class="btn btn-primary btn-sm"><i class="fa-solid fa-phone"></i> ' + t('stay_call') + '</a>' +
+    '<a href="https://wa.me/' + digits + '" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>';
+  var o = document.createElement('div');
+  o.id = 'ks-stay-pop';
+  o.setAttribute('style', 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.6);display:flex;align-items:flex-end;justify-content:center;');
+  o.onclick = function(ev) { if (ev.target === o) ksStayClose(); };
+  o.innerHTML = '<div style="position:relative;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;background:var(--card-bg);border-radius:18px 18px 0 0;">' +
+    '<button onclick="ksStayClose()" aria-label="' + t('stay_close') + '" style="position:absolute;top:8px;left:8px;z-index:2;width:34px;height:34px;border:none;border-radius:50%;background:rgba(0,0,0,0.6);color:#fff;font-size:18px;cursor:pointer;">✕</button>' +
+    gallery +
+    '<div style="padding:14px 16px 20px;">' +
+      '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;">' +
+        '<div style="font-size:19px;font-weight:700;">' + ksEsc(s.name) + '</div>' +
+        (price ? '<div style="text-align:right;font-weight:700;color:var(--saffron);white-space:nowrap;">' + ksEsc(price) + '<div style="font-size:10px;font-weight:400;">' + t('rest_per_person') + '</div></div>' : '') +
+      '</div>' +
+      '<div style="font-size:13px;margin-top:4px;">' + ksEsc(s.type) + (s.verified ? ' &nbsp;<span style="color:#2e7d32;font-weight:600;">✔ ' + t('stay_verified') + '</span>' : '') + '</div>' +
+      (s.hours ? '<div style="font-size:13px;margin-top:6px;"><i class="fa-regular fa-clock"></i> ' + ksEsc(s.hours) + '</div>' : '') +
+      (s.address ? '<div style="font-size:13px;margin-top:6px;"><i class="fa-solid fa-map-marker-alt"></i> ' + ksEsc(s.address) + '</div>' : '') +
+      (s.desc ? '<p style="font-size:13px;line-height:1.6;margin:12px 0 0;">' + ksEsc(s.desc) + '</p>' : '') +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">' + buttons + '</div>' +
+      '<p style="font-size:11px;margin:14px 0 0;opacity:0.75;">' + t('rest_contact_note') + '</p>' +
+    '</div></div>';
+  document.body.appendChild(o);
+  document.body.style.overflow = 'hidden';
+}
+function ksRestInit() {
+  var card = document.querySelector('[data-nav="restaurants"]');
+  if (!KS_RESTAURANTS_ON) { if (card) card.style.display = 'none'; return; }
+  document.querySelectorAll('.rest-chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      document.querySelectorAll('.rest-chip').forEach(function(c) { c.classList.remove('active'); });
+      chip.classList.add('active');
+      activeRestFilter = chip.dataset.f;
+      ksRestRender();
+    });
+  });
+  ksRestRender();
+  cachedFetch(GAS_URL + '?sheet=Restaurants')
+    .then(function(r) { return r.json(); })
+    .then(function(rows) {
+      var list = (Array.isArray(rows) ? rows : []).filter(function(r) {
+        var v = r['Approved'];
+        return (v === true || String(v).trim().toUpperCase() === 'TRUE') && String(r['Name'] || '').trim();
+      }).map(function(r, i) {
+        var photos = ksStayPhotos(r);
+        return {
+          id: 'rest-' + i,
+          name: String(r['Name']).trim(),
+          type: String(r['Type'] || '').trim(),
+          address: String(r['Address'] || '').trim(),
+          hours: String(r['Hours'] || '').trim(),
+          price: String(r['Price'] || '').trim(),
+          phone: r['Phone'],
+          desc: String(r['Description'] || '').trim(),
+          photos: photos,
+          image: photos[0] || '',
+          lat: parseFloat(r['Lat']),
+          lng: parseFloat(r['Lng']),
+          verified: (r['Verified'] === true || String(r['Verified']).toUpperCase() === 'TRUE'),
+          sponsored: (r['Sponsored'] === true || String(r['Sponsored']).toUpperCase() === 'TRUE')
+        };
+      });
+      list.sort(function(a, b) { return (b.sponsored ? 1 : 0) - (a.sponsored ? 1 : 0); });
+      window._restList = list;
+      ksRestRender();
     })
     .catch(function() {});
 }
@@ -1559,6 +1706,7 @@ function initLangSwitcher() {
       renderAkharas(window._akharaCache || null);
       renderStay(window._stayCache || null);
       renderHighlights(window._hlCache || null);
+      ksRestRender();
       ksThanksRender();
       renderTransport();
       renderHospitals();
@@ -1615,6 +1763,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initStay();
   initHighlights();
   ksThanksInit();
+  ksRestInit();
   initTransport();
   initLostFound();
   initNews();

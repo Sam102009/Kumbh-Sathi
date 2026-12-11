@@ -33,9 +33,9 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
   <!-- App Stylesheets -->
-  <link rel="stylesheet" href="styles/main.css?v=61">
-  <link rel="stylesheet" href="styles/components.css?v=61">
-  <link rel="stylesheet" href="styles/animations.css?v=61">
+  <link rel="stylesheet" href="styles/main.css?v=62">
+  <link rel="stylesheet" href="styles/components.css?v=62">
+  <link rel="stylesheet" href="styles/animations.css?v=62">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 @media print {
@@ -190,6 +190,10 @@
         <div class="quick-card tap-bounce nav-link" data-nav="highlights">
           <div class="card-icon bg-gold"><i class="fa-solid fa-video"></i></div>
           <div class="card-label" data-t="card_highlights">झलकियां</div>
+        </div>
+        <div class="quick-card tap-bounce nav-link" data-nav="restaurants">
+          <div class="card-icon bg-saffron"><i class="fa-solid fa-utensils"></i></div>
+          <div class="card-label" data-t="card_restaurants">भोजनालय</div>
         </div>
         <div class="quick-card tap-bounce nav-link" data-nav="akharas">
           <div class="card-icon bg-brown"><i class="fa-solid fa-om"></i></div>
@@ -529,6 +533,22 @@
         <i class="fa-solid fa-heart hero-icon"></i>
       </div>
       <div id="thanks-container" style="padding:12px 16px;"></div>
+    </section>
+
+    <section class="page" id="page-restaurants">
+      <div class="page-hero">
+        <h1 data-t="restaurants_title">भोजनालय एवं खान-पान</h1>
+        <p data-t="restaurants_subtitle">कुंभ के पास खाने की जगहें</p>
+        <i class="fa-solid fa-utensils hero-icon"></i>
+      </div>
+      <div class="schedule-filter">
+        <button class="rest-chip filter-chip active" data-f="all" data-t="rest_all">सभी</button>
+        <button class="rest-chip filter-chip" data-f="veg" data-t="rest_veg">शाकाहारी</button>
+        <button class="rest-chip filter-chip" data-f="nonveg" data-t="rest_nonveg">मांसाहारी</button>
+        <button class="rest-chip filter-chip" data-f="jain" data-t="rest_jain">जैन</button>
+        <button class="rest-chip filter-chip" data-f="snacks" data-t="rest_snacks">नाश्ता व चाय</button>
+      </div>
+      <div id="restaurants-container" style="padding:0 16px;"></div>
     </section>
 
     <section class="page" id="page-highlights">
@@ -951,23 +971,23 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css"/>
 <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="scripts/data.js?v=61"></script>
-<script src="scripts/india.js?v=61"></script>
-<script src="scripts/translations.js?v=61"></script>
-<script src="scripts/cache.js?v=61"></script>
-<script src="scripts/crowd2.js?v=61"></script>
-<script src="scripts/map.js?v=61"></script>
-<script src="scripts/auth.js?v=61"></script>
-<script src="scripts/verify.js?v=61"></script>
-<script src="scripts/notifications.js?v=61"></script>
-<script src="scripts/lostfound.js?v=61"></script>
-<script src="scripts/pilgrim.js?v=61"></script>
-<script src="scripts/news.js?v=61"></script>
-<script src="scripts/router.js?v=61"></script>
-<script src="scripts/groups.js?v=61"></script>
-<script src="scripts/weather.js?v=61"></script>
-<script src="scripts/chatbot.js?v=61"></script>
-<script src="scripts/app.js?v=61"></script>
+<script src="scripts/data.js?v=62"></script>
+<script src="scripts/india.js?v=62"></script>
+<script src="scripts/translations.js?v=62"></script>
+<script src="scripts/cache.js?v=62"></script>
+<script src="scripts/crowd2.js?v=62"></script>
+<script src="scripts/map.js?v=62"></script>
+<script src="scripts/auth.js?v=62"></script>
+<script src="scripts/verify.js?v=62"></script>
+<script src="scripts/notifications.js?v=62"></script>
+<script src="scripts/lostfound.js?v=62"></script>
+<script src="scripts/pilgrim.js?v=62"></script>
+<script src="scripts/news.js?v=62"></script>
+<script src="scripts/router.js?v=62"></script>
+<script src="scripts/groups.js?v=62"></script>
+<script src="scripts/weather.js?v=62"></script>
+<script src="scripts/chatbot.js?v=62"></script>
+<script src="scripts/app.js?v=62"></script>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
