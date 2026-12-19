@@ -1416,6 +1416,56 @@ function ksRestInit() {
     .catch(function() {});
 }
 
+/* ===== DAILY TIP + OPENING STREAK ===== */
+window._tipList = [];
+window._ksStreakN = 0;
+function ksDayNum() { return Math.floor((Date.now() + 19800000) / 86400000); }
+function ksStreak() {
+  var d = ksDayNum(), n = 1;
+  try {
+    var s = JSON.parse(localStorage.getItem('ks_streak') || '{}');
+    if (s.last === d) n = s.n || 1;
+    else if (s.last === d - 1) n = (s.n || 0) + 1;
+    else n = 1;
+    localStorage.setItem('ks_streak', JSON.stringify({ last: d, n: n }));
+  } catch (e) {}
+  return n;
+}
+function ksTipRender() {
+  var c = document.getElementById('home-tip');
+  if (!c) return;
+  var l = window._tipList || [];
+  if (!l.length) { c.innerHTML = ''; return; }
+  var x = l[ksDayNum() % l.length];
+  var txt = x['t_' + (currentLang || 'en')] || x.t_en;
+  var n = window._ksStreakN;
+  c.innerHTML = '<div style="margin:10px 16px 4px;padding:12px 14px;border-radius:16px;border:1px solid rgba(128,128,128,0.3);background:var(--card-bg);">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+      '<span style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--saffron);font-weight:700;">' + t('tip_title') + '</span>' +
+      (n > 1 ? '<span style="font-size:12px;font-weight:600;">🔥 ' + n + ' ' + t('tip_streak') + '</span>' : '') +
+    '</div>' +
+    '<div style="font-size:14px;line-height:1.55;">' + ksEsc(txt) + '</div></div>';
+}
+function ksTipInit() {
+  window._ksStreakN = ksStreak();
+  cachedFetch(GAS_URL + '?sheet=Tips')
+    .then(function(r) { return r.json(); })
+    .then(function(rows) {
+      window._tipList = (Array.isArray(rows) ? rows : []).filter(function(r) {
+        var v = r['Approved'];
+        return (v === true || String(v).trim().toUpperCase() === 'TRUE') && String(r['Tip_EN'] || '').trim();
+      }).map(function(r) {
+        return {
+          t_en: String(r['Tip_EN']).trim(),
+          t_hi: String(r['Tip_HI'] || '').trim(),
+          t_mr: String(r['Tip_MR'] || '').trim()
+        };
+      });
+      ksTipRender();
+    })
+    .catch(function() {});
+}
+
 /* ===== EVENT HIGHLIGHTS (videos on YouTube) ===== */
 function ksEsc(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1706,6 +1756,7 @@ function initLangSwitcher() {
       renderAkharas(window._akharaCache || null);
       renderStay(window._stayCache || null);
       renderHighlights(window._hlCache || null);
+      ksTipRender();
       ksRestRender();
       ksThanksRender();
       renderTransport();
@@ -1763,6 +1814,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initStay();
   initHighlights();
   ksThanksInit();
+  ksTipInit();
   ksRestInit();
   initTransport();
   initLostFound();
