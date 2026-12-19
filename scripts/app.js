@@ -1439,12 +1439,13 @@ function ksTipRender() {
   var x = l[ksDayNum() % l.length];
   var txt = x['t_' + (currentLang || 'en')] || x.t_en;
   var n = window._ksStreakN;
-  c.innerHTML = '<div style="margin:10px 16px 4px;padding:12px 14px;border-radius:16px;border:1px solid rgba(128,128,128,0.3);background:var(--card-bg);">' +
-    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
-      '<span style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--saffron);font-weight:700;">' + t('tip_title') + '</span>' +
-      (n > 1 ? '<span style="font-size:12px;font-weight:600;">🔥 ' + n + ' ' + t('tip_streak') + '</span>' : '') +
+  c.innerHTML = '<div style="margin:12px 16px 4px;padding:14px 14px 14px 16px;border-radius:18px;border:1px solid rgba(255,153,0,0.35);border-left:5px solid var(--saffron);background:linear-gradient(135deg,rgba(255,153,0,0.14),rgba(255,215,0,0.10));box-shadow:0 3px 12px rgba(0,0,0,0.10);">' +
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">' +
+      '<span style="width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;background:linear-gradient(135deg,var(--saffron),#ffc107);box-shadow:0 2px 6px rgba(255,111,0,0.4);"><i class="fa-solid fa-lightbulb"></i></span>' +
+      '<span style="flex:1;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--saffron);font-weight:800;">' + t('tip_title') + '</span>' +
+      (n > 1 ? '<span style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:12px;background:rgba(255,87,34,0.16);color:#e64a19;">🔥 ' + n + ' ' + t('tip_streak') + '</span>' : '') +
     '</div>' +
-    '<div style="font-size:14px;line-height:1.55;">' + ksEsc(txt) + '</div></div>';
+    '<div style="font-size:14.5px;line-height:1.65;font-weight:500;">' + ksEsc(txt) + '</div></div>';
 }
 function ksTipInit() {
   window._ksStreakN = ksStreak();
