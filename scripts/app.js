@@ -1416,6 +1416,28 @@ function ksRestInit() {
     .catch(function() {});
 }
 
+/* ===== NOTIFICATIONS BUTTON (only inside the Android app v9) ===== */
+function ksNotifAvail() {
+  return !!(window.KumbhNative && typeof KumbhNative.enableNotifications === 'function');
+}
+function ksNotifOn() {
+  try { return localStorage.getItem('ks_notif') === '1' && KumbhNative.areNotificationsEnabled() === true; }
+  catch (e) { return false; }
+}
+function ksNotifBtn() {
+  if (!ksNotifAvail()) return '';
+  if (ksNotifOn()) return '<div style="margin-top:10px;font-size:12px;font-weight:600;color:#2e7d32;">✔ ' + t('notif_done') + '</div>';
+  return '<button onclick="ksNotifTap()" style="margin-top:10px;padding:8px 16px;border:none;border-radius:20px;background:var(--saffron);color:#fff;font-size:13px;font-weight:600;cursor:pointer;"><i class="fa-solid fa-bell"></i> ' + t('notif_btn') + '</button>' +
+    '<div id="ks-notif-msg" style="margin-top:6px;font-size:12px;color:var(--light-brown);"></div>';
+}
+function ksNotifTap() {
+  window.onKumbhNotificationsReady = function(ok) {
+    if (ok) { try { localStorage.setItem('ks_notif', '1'); } catch (e) {} ksTipRender(); }
+    else { var m = document.getElementById('ks-notif-msg'); if (m) m.textContent = t('notif_denied'); }
+  };
+  try { KumbhNative.enableNotifications(); } catch (e) {}
+}
+
 /* ===== DAILY TIP + OPENING STREAK ===== */
 window._tipList = [];
 window._ksStreakN = 0;
@@ -1445,7 +1467,7 @@ function ksTipRender() {
       '<span style="flex:1;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--saffron);font-weight:800;">' + t('tip_title') + '</span>' +
       (n > 1 ? '<span style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:12px;background:rgba(255,87,34,0.16);color:#e64a19;">🔥 ' + n + ' ' + t('tip_streak') + '</span>' : '') +
     '</div>' +
-    '<div style="font-size:14.5px;line-height:1.65;font-weight:500;">' + ksEsc(txt) + '</div></div>';
+    '<div style="font-size:14.5px;line-height:1.65;font-weight:500;">' + ksEsc(txt) + '</div>' + ksNotifBtn() + '</div>';
 }
 function ksTipInit() {
   window._ksStreakN = ksStreak();

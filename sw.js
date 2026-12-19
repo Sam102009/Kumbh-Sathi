@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kumbhsathi-v65';
+const CACHE_NAME = 'kumbhsathi-v66';
 const STATIC_ASSETS = [
   './',
   './index.html',
